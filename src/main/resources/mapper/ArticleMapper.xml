@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wabon.blog.mapper.ArticleMapper">
+    <!-- 结果映射：数据库字段 → Java 属性 -->
+    <resultMap id="ArticleVOMap" type="com.wabon.blog.vo.ArticleVO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="summary" property="summary"/>
+        <result column="cover" property="cover"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="categoryName" property="categoryName"/>
+        <result column="user_id" property="userId"/>
+        <result column="authorName" property="authorName"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询已发布的文章列表 -->
+    <select id="getPublishedArticles" resultMap="ArticleVOMap">
+        SELECT a.*,
+               u.username as authorName,
+               c.name as categoryName
+        FROM article a
+            LEFT JOIN user u ON a.user_id = u.id
+            LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.status = 1
+        ORDER BY a.create_time DESC
+    </select>
+
+    <!-- 根据ID查询文章详情 -->
+    <select id="getArticleById" resultMap="ArticleVOMap">
+        SELECT a.*,
+               u.username as authorName,
+               c.name as categoryName
+        FROM article a
+                 LEFT JOIN user u ON a.user_id = u.id
+                 LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 查询我的文章列表 -->
+    <select id="getMyArticles" resultMap="ArticleVOMap">
+        SELECT a.*, c.name as categoryName
+        FROM article a
+                 LEFT JOIN category c ON a.category_id = c.id
+        WHERE a.user_id = #{userId}
+        ORDER BY a.create_time DESC
+    </select>
+
+</mapper>

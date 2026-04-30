@@ -1,0 +1,22 @@
+package com.wabon.blog.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+/**
+ * @author 220419
+ * @description
+ * @date 2026/4/29
+ */
+@Data
+public class ArticlePublishDTO {
+    private Integer id;
+    @NotBlank(message = "标题不能为空")
+    private String title;
+    @NotBlank(message = "内容不能为空")
+    private String content;
+    private String summary;
+    private String cover;
+    private Integer categoryId;
+    private Integer status;
+}

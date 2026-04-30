@@ -1,0 +1,57 @@
+package com.wabon.blog.mapper;
+
+import com.wabon.blog.Entity.Article;
+import com.wabon.blog.vo.ArticleVO;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+/**
+ * @author 220419
+ * @description
+ * @date 2026/4/29
+ */
+@Mapper
+public interface ArticleMapper {
+    /**
+     * 发布文章
+     * @param article
+     * @return
+     */
+    @Insert("INSERT INTO article(title, content, summary, cover, category_id, user_id, status) VALUES " +
+            "(#{title}, #{content}, #{summary}, #{cover}, #{categoryId}, #{userId}, #{status})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(Article article);
+    // 获取文章列表（含作者、分类名）
+    List<ArticleVO> getPublishedArticles();
+    // 根据ID获取文章详情（含作者、分类名）
+    ArticleVO getArticleById(Integer id);
+    // 获取我的文章列表（含分类名）
+    List<ArticleVO> getMyArticles(Integer userId);
+    /**
+     * 更新文章
+     * @param article
+     * @return
+     */
+    @Update("UPDATE article SET title=#{title}, content=#{content}, summary=#{summary}, cover=#{cover}" +
+            ", category_id=#{categoryId}, status=#{status} WHERE id = #{id}")
+    int update(Article article);
+
+    /**
+     * 删除文章
+     * @param id
+     * @return
+     */
+    @Delete("DELETE FROM article WHERE id = #{id}")
+    int deleteById(Integer id);
+
+    /**
+     * 增加阅读量
+     * @param id
+     * @return
+     */
+    @Update("UPDATE article SET view_count = view_count + 1 WHERE id = #{id}")
+    int incrementViewCount(Integer id);
+    @Select("SELECT COUNT(*) FROM article WHERE id=#{id}")
+    int countById(Integer id);
+}
