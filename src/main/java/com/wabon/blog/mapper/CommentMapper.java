@@ -28,11 +28,6 @@ public interface CommentMapper {
      * @param articleId
      * @return
      */
-    @Select("SELECT c.*, u.username as authorName " +
-            "FROM comment c " +
-            "LEFT JOIN user u ON c.user_id = u.id" +
-            "WHERE c.article_id = #{articleId} " +
-            "ORDER BY c.create_time DESC")
     List<CommentVO> getByArticleId(Integer articleId);
 
     /**

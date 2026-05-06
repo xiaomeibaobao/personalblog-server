@@ -46,7 +46,6 @@ public class ArticleService {
         article.setCategoryId(articlePublishDTO.getCategoryId());
         article.setUserId(userId);
         article.setStatus(articlePublishDTO.getStatus() != null ? articlePublishDTO.getStatus() : 0);
-        log.info("触发");
         int idx = articleMapper.insert(article);
         if(idx <= 0) {
             throw new BusinessException("发布文章失败");

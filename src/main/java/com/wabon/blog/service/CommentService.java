@@ -38,6 +38,10 @@ public class CommentService {
         log.info("用户{}对文章{}发表评论成功", userId, commentCreateDTO.getArticleId());
     }
     public List<CommentVO> getCommentsByArticleId(Integer articleId) {
+        if(articleId == null) {
+            throw new BusinessException(404, "文章id不能为空");
+        }
+        log.info("文章id：" + articleId);
         articleService.checkArticle(articleId);
         return commentMapper.getByArticleId(articleId);
     }
