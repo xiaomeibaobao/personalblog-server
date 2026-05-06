@@ -1,6 +1,7 @@
 package com.wabon.blog.controller;
 
 import com.wabon.blog.common.Result;
+import com.wabon.blog.dto.ChangePasswordDTO;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.service.UserService;
@@ -44,5 +45,17 @@ public class UserController {
     public Result<String> login(@Valid @RequestBody LoginRequest loginRequest) {
         String token = userService.login(loginRequest);
         return Result.success(token);
+    }
+
+    /**
+     * 修改密码
+     * @param dto
+     * @return
+     */
+    @PostMapping("/changepassword")
+    public Result<String> changePassword(@Valid @RequestBody ChangePasswordDTO dto) {
+        log.info("修改密码数据{}", dto);
+        userService.changePassword(dto.getUserId(), dto.getOldPassword(), dto.getNewPassword());
+        return Result.success("密码修改成功");
     }
 }

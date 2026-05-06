@@ -6,6 +6,7 @@ import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.UserMapper;
 import com.wabon.blog.utils.JwtUtil;
+import com.wabon.blog.utils.PasswordUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,7 @@ public class UserService {
         }
         User user = new User();
         user.setUsername(registerRequest.getUsername());
-        user.setPassword(registerRequest.getPassword());
+        user.setPassword(PasswordUtil.encode(registerRequest.getPassword()));
         user.setEmail(registerRequest.getEmail());
         user.setNickname(registerRequest.getNickname());
         int idx = userMapper.insert(user);
@@ -53,10 +54,23 @@ public class UserService {
         if(user == null) {
             throw new BusinessException(401, "用户不存在");
         }
-        if(!user.getPassword().equals(loginRequest.getPassword())) {
+
+        if(!PasswordUtil.matches(loginRequest.getPassword(), user.getPassword())) {
             throw new BusinessException(401, "密码错误");
         }
         String token = JwtUtil.generateToken(user.getId(), user.getUsername());
         return token;
+    }
+    // 修改密码
+    public void changePassword(Integer userId, String oldPassword, String newPassword) {
+        User user = userMapper.findById(userId);
+        if(user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+//        if(!PasswordUtil.matches(oldPassword, user.getPassword())) {
+//            throw new BusinessException(400, "旧密码错误");
+//        }
+        user.setPassword(PasswordUtil.encode(newPassword));
+        userMapper.updatePassword(userId, user.getPassword());
     }
 }
