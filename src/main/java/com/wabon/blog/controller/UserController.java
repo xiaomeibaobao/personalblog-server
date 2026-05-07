@@ -1,17 +1,18 @@
 package com.wabon.blog.controller;
 
+import com.wabon.blog.Entity.User;
 import com.wabon.blog.common.Result;
 import com.wabon.blog.dto.ChangePasswordDTO;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.service.UserService;
+import com.wabon.blog.vo.UserVO;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Options;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author 220419
@@ -43,6 +44,7 @@ public class UserController {
      */
     @PostMapping("/login")
     public Result<String> login(@Valid @RequestBody LoginRequest loginRequest) {
+        log.info("触发登录");
         String token = userService.login(loginRequest);
         return Result.success(token);
     }
@@ -57,5 +59,17 @@ public class UserController {
         log.info("修改密码数据{}", dto);
         userService.changePassword(dto.getUserId(), dto.getOldPassword(), dto.getNewPassword());
         return Result.success("密码修改成功");
+    }
+
+    /**
+     * 获取用户信息
+     * @param request
+     * @return
+     */
+    @GetMapping("/current")
+    public Result<UserVO> getUserInfo(HttpServletRequest request) {
+        Integer userId = (Integer)request.getAttribute("userId");
+        UserVO user = userService.getUserInfo(userId);
+        return Result.success(user);
     }
 }

@@ -24,7 +24,7 @@ public class CommentController {
     private CommentService commentService;
 
     /**
-     * 发表文章
+     * 发表文章评论
      * @param commentCreateDTO
      * @param request
      * @return
@@ -41,7 +41,7 @@ public class CommentController {
      * @param articleId
      * @return
      */
-    @GetMapping("/public/comment/list")
+    @GetMapping("/api/public/comment/list")
     public Result<List<CommentVO>> getComments(@RequestParam Integer articleId) {
         List<CommentVO> comments = commentService.getCommentsByArticleId(articleId);
         log.info("输出列表" + comments);

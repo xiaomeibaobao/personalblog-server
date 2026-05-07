@@ -27,7 +27,7 @@ public class CategoryController {
      * 获取所有分类（不需要登录)
      * @return
      */
-    @GetMapping("/public/category/list")
+    @GetMapping("/api/public/category/list")
     public Result<List<Category>> list() {
         List<Category> list = categoryService.getAllCategories();
         log.info("列表：{}", list);
@@ -39,7 +39,7 @@ public class CategoryController {
      * @param id
      * @return
      */
-    @GetMapping("/public/category/getcategory")
+    @GetMapping("/api/public/category/getcategory")
     public Result<Category> getCategory(@RequestParam int id) {
         Category category = categoryService.getCategoryById(id);
         return Result.success(category);

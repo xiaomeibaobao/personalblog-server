@@ -41,7 +41,7 @@ public class ArticleController {
      * 获取已发布的文章列表
      * @return
      */
-    @GetMapping("/public/article/list")
+    @GetMapping("/api/public/article/list")
     public Result<List<ArticleVO>> list() {
         List<ArticleVO> articleVOS = articleService.getPublishedArticles();
         return Result.success(articleVOS);
@@ -49,7 +49,7 @@ public class ArticleController {
     /**
      * 获取文章详情（不需要登录）
      */
-    @GetMapping("/public/article/{id}")
+    @GetMapping("/api/public/article/{id}")
     public Result<ArticleVO> detail(@PathVariable Integer id) {
         ArticleVO info = articleService.getArticleDetail(id);
         return Result.success(info);

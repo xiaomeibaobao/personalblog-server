@@ -7,7 +7,9 @@ import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.UserMapper;
 import com.wabon.blog.utils.JwtUtil;
 import com.wabon.blog.utils.PasswordUtil;
+import com.wabon.blog.vo.UserVO;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -52,11 +54,11 @@ public class UserService {
     public String login(LoginRequest loginRequest) {
         User user = userMapper.findByUsername(loginRequest.getUsername());
         if(user == null) {
-            throw new BusinessException(401, "用户不存在");
+            throw new BusinessException(500, "用户不存在");
         }
 
         if(!PasswordUtil.matches(loginRequest.getPassword(), user.getPassword())) {
-            throw new BusinessException(401, "密码错误");
+            throw new BusinessException(500, "密码错误");
         }
         String token = JwtUtil.generateToken(user.getId(), user.getUsername());
         return token;
@@ -67,10 +69,20 @@ public class UserService {
         if(user == null) {
             throw new BusinessException(404, "用户不存在");
         }
-//        if(!PasswordUtil.matches(oldPassword, user.getPassword())) {
-//            throw new BusinessException(400, "旧密码错误");
-//        }
+        if(!PasswordUtil.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException(400, "旧密码错误");
+        }
         user.setPassword(PasswordUtil.encode(newPassword));
         userMapper.updatePassword(userId, user.getPassword());
+    }
+    public UserVO getUserInfo(Integer userId) {
+        User user = userMapper.findById(userId);
+        if(user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(user, userVO);
+        log.info("用户信息:{}", user);
+        return userVO;
     }
 }

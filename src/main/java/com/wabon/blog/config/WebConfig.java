@@ -4,6 +4,7 @@ import com.wabon.blog.interceptor.LoginInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
@@ -21,10 +22,9 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/**") // 拦截所有/api/开头的请求
                 .excludePathPatterns("/api/user/login")
                 .excludePathPatterns("/api/user/register")
-                .excludePathPatterns("/public/article/**")
-                .excludePathPatterns("/public/comment/**")
-                .excludePathPatterns("/public/category/**")
+                .excludePathPatterns("/api/public/**")
                 .excludePathPatterns("/swagger-ui/**")
-                .excludePathPatterns("/v3/**");
+                .excludePathPatterns("/v3/**")
+                .excludePathPatterns("/swagger-ui.html");
     }
 }
