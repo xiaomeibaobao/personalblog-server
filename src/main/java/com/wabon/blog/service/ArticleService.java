@@ -11,7 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author 220419
@@ -59,8 +62,18 @@ public class ArticleService {
      * 获取已发布的文章
      * @return
      */
-    public List<ArticleVO> getPublishedArticles() {
-        return articleMapper.getPublishedArticles();
+    public Map<String, Object> getPublishedArticles(int pageNum, int pageSize) {
+        int offset = (pageNum - 1) * pageSize;
+        List<ArticleVO> articles = articleMapper.getPublishedArticles(offset, pageSize);
+        int total = articleMapper.countStatus();
+        int totalPages = (int) Math.ceil((double)total / pageSize);
+        Map<String, Object> result = new HashMap<>();
+        result.put("data", articles);
+        result.put("total", total);
+        result.put("pageNum", pageNum);
+        result.put("pageSize", pageSize);
+        result.put("totalPages", totalPages);
+        return result;
     }
 
     /**
@@ -83,8 +96,18 @@ public class ArticleService {
      * @param userId
      * @return
      */
-    public List<ArticleVO> getMyArticles(Integer userId) {
-        return articleMapper.getMyArticles(userId);
+    public Map<String, Object> getMyArticles(Integer userId, int pageNum, int pageSize) {
+        int offset = (pageNum - 1) * pageSize;
+        List<ArticleVO> articles = articleMapper.getMyArticles(userId, offset, pageSize);
+        int total = articleMapper.countByUserId(userId);
+        int totalPages = (int) Math.ceil((double)total / pageSize);
+        Map<String, Object> result = new HashMap<>();
+        result.put("data", articles);
+        result.put("total", total);
+        result.put("pageNum", pageNum);
+        result.put("pageSize", pageSize);
+        result.put("totalPages", totalPages);
+        return result;
     }
 
     /**

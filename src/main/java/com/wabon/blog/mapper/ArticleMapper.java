@@ -24,11 +24,11 @@ public interface ArticleMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Article article);
     // 获取文章列表（含作者、分类名）
-    List<ArticleVO> getPublishedArticles();
+    List<ArticleVO> getPublishedArticles(@Param("offset") int offset, @Param("pageSize") int pageSize);
     // 根据ID获取文章详情（含作者、分类名）
     ArticleVO getArticleById(Integer id);
     // 获取我的文章列表（含分类名）
-    List<ArticleVO> getMyArticles(Integer userId);
+    List<ArticleVO> getMyArticles(@Param("userId") Integer userId, @Param("offset") int offset, @Param("pageSize") int pageSize);
     /**
      * 更新文章
      * @param article
@@ -57,4 +57,8 @@ public interface ArticleMapper {
     int countById(Integer id);
     @Update("UPDATE article SET status=#{status} WHERE id = #{id}")
     int updateStatus(ChangeArticleStatusDTO dto);
+    @Select(("SELECT COUNT(*) FROM article WHERE status=1"))
+    int countStatus();
+    @Select("SELECT COUNT(*) FROM article WHERE user_id=#{userId}")
+    int countByUserId(@Param("userId") Integer userId);
 }

@@ -30,6 +30,7 @@
             LEFT JOIN category c ON a.category_id = c.id
         WHERE a.status = 1
         ORDER BY a.create_time DESC
+        LIMIT #{offset}, #{pageSize}
     </select>
 
     <!-- 根据ID查询文章详情 -->
@@ -50,6 +51,7 @@
                  LEFT JOIN category c ON a.category_id = c.id
         WHERE a.user_id = #{userId}
         ORDER BY a.create_time DESC
+        LIMIT #{offset}, #{pageSize}
     </select>
 
 </mapper>

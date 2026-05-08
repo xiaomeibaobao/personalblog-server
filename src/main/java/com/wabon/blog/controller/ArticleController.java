@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author 220419
@@ -43,9 +44,9 @@ public class ArticleController {
      * @return
      */
     @GetMapping("/api/public/article/list")
-    public Result<List<ArticleVO>> list() {
-        List<ArticleVO> articleVOS = articleService.getPublishedArticles();
-        return Result.success(articleVOS);
+    public Result<Map<String, Object>> list(@RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize) {
+        Map<String, Object> map = articleService.getPublishedArticles(pageNum, pageSize);
+        return Result.success(map);
     }
     /**
      * 获取文章详情（不需要登录）
@@ -62,10 +63,10 @@ public class ArticleController {
      * @return
      */
     @GetMapping("/api/article/my")
-    public Result<List<ArticleVO>> my(HttpServletRequest request) {
+    public Result<Map<String, Object>> my(@RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize, HttpServletRequest request) {
         Integer userId = (Integer)request.getAttribute("userId");
-        List<ArticleVO> articleVOS = articleService.getMyArticles(userId);
-        return Result.success(articleVOS);
+        Map<String, Object> map = articleService.getMyArticles(userId, pageNum, pageSize);
+        return Result.success(map);
     }
 
     /**
