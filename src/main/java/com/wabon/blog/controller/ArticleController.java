@@ -3,6 +3,7 @@ package com.wabon.blog.controller;
 import com.wabon.blog.Entity.Article;
 import com.wabon.blog.common.Result;
 import com.wabon.blog.dto.ArticlePublishDTO;
+import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.service.ArticleService;
 import com.wabon.blog.vo.ArticleVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -93,4 +94,20 @@ public class ArticleController {
         return Result.success("删除成功");
     }
 
+    /**
+     * 文章发布下架
+     * @param dto
+     * @param request
+     * @return
+     */
+    @PostMapping("/api/article/statusupdate")
+    public Result<String> statusUpdate(@Valid @RequestBody ChangeArticleStatusDTO dto, HttpServletRequest request) {
+        Integer userId = (Integer)request.getAttribute("userId");
+        articleService.updateStatus(dto, userId);
+        if(dto.getStatus() == 1) {
+            return Result.success("文章发布成功");
+        } else {
+            return Result.success("文章下架成功");
+        }
+    }
 }

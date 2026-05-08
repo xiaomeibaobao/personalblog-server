@@ -2,6 +2,7 @@ package com.wabon.blog.service;
 
 import com.wabon.blog.Entity.Article;
 import com.wabon.blog.dto.ArticlePublishDTO;
+import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.ArticleMapper;
 import com.wabon.blog.mapper.CategoryMapper;
@@ -137,6 +138,28 @@ public class ArticleService {
         Integer count = articleMapper.countById(id);
         if(count <= 0) {
             throw new BusinessException(404, "文章不存在");
+        }
+    }
+
+    /**
+     * 文章上架发布
+     * @param dto
+     */
+    public void updateStatus(ChangeArticleStatusDTO dto, Integer userId) {
+        ArticleVO articleVO = articleMapper.getArticleById(dto.getId());
+        if(articleVO == null) {
+            throw new BusinessException(400, "文章不存在");
+        }
+        if(!articleVO.getUserId().equals(userId)) {
+            throw new BusinessException(400, "无权修改他人的文章");
+        }
+        Integer idx = articleMapper.updateStatus(dto);
+        if(idx <= 0) {
+            if(dto.getStatus() == 1) {
+                throw new BusinessException(400, "文章发布失败");
+            } else {
+                throw new BusinessException(400, "文章下架失败");
+            }
         }
     }
 }

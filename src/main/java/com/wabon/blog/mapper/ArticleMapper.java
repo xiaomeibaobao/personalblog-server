@@ -1,6 +1,7 @@
 package com.wabon.blog.mapper;
 
 import com.wabon.blog.Entity.Article;
+import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.vo.ArticleVO;
 import org.apache.ibatis.annotations.*;
 
@@ -54,4 +55,6 @@ public interface ArticleMapper {
     int incrementViewCount(Integer id);
     @Select("SELECT COUNT(*) FROM article WHERE id=#{id}")
     int countById(Integer id);
+    @Update("UPDATE article SET status=#{status} WHERE id = #{id}")
+    int updateStatus(ChangeArticleStatusDTO dto);
 }
