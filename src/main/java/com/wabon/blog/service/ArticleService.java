@@ -1,7 +1,9 @@
 package com.wabon.blog.service;
 
 import com.wabon.blog.Entity.Article;
+import com.wabon.blog.dto.ArticleListPagDTO;
 import com.wabon.blog.dto.ArticlePublishDTO;
+import com.wabon.blog.dto.ArticleSearchDTO;
 import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.ArticleMapper;
@@ -62,13 +64,16 @@ public class ArticleService {
      * 获取已发布的文章
      * @return
      */
-    public Map<String, Object> getPublishedArticles(int pageNum, int pageSize) {
+    public Map<String, Object> getPublishedArticles(ArticleSearchDTO dto) {
+        int pageNum = dto.getPageNum();
+        int pageSize = dto.getPageSize();
         int offset = (pageNum - 1) * pageSize;
-        List<ArticleVO> articles = articleMapper.getPublishedArticles(offset, pageSize);
-        int total = articleMapper.countStatus();
+        List<ArticleVO> articles = articleMapper.getPublishedArticles(dto, offset);
+        Integer total = articleMapper.countPublishedArticles(dto) == null ? 0 : articleMapper.countPublishedArticles(dto);
+        log.info("total:{}",total);
         int totalPages = (int) Math.ceil((double)total / pageSize);
         Map<String, Object> result = new HashMap<>();
-        result.put("data", articles);
+        result.put("records", articles);
         result.put("total", total);
         result.put("pageNum", pageNum);
         result.put("pageSize", pageSize);
@@ -96,13 +101,17 @@ public class ArticleService {
      * @param userId
      * @return
      */
-    public Map<String, Object> getMyArticles(Integer userId, int pageNum, int pageSize) {
+    public Map<String, Object> getMyArticles(ArticleListPagDTO dto) {
+        int pageNum = dto.getPageNum();
+        int pageSize = dto.getPageSize();
+        int userId = dto.getUserId();
+        Integer status = dto.getStatus();
         int offset = (pageNum - 1) * pageSize;
-        List<ArticleVO> articles = articleMapper.getMyArticles(userId, offset, pageSize);
+        List<ArticleVO> articles = articleMapper.getMyArticles(userId, status, offset, pageSize);
         int total = articleMapper.countByUserId(userId);
         int totalPages = (int) Math.ceil((double)total / pageSize);
         Map<String, Object> result = new HashMap<>();
-        result.put("data", articles);
+        result.put("records", articles);
         result.put("total", total);
         result.put("pageNum", pageNum);
         result.put("pageSize", pageSize);

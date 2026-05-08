@@ -2,7 +2,9 @@ package com.wabon.blog.controller;
 
 import com.wabon.blog.Entity.Article;
 import com.wabon.blog.common.Result;
+import com.wabon.blog.dto.ArticleListPagDTO;
 import com.wabon.blog.dto.ArticlePublishDTO;
+import com.wabon.blog.dto.ArticleSearchDTO;
 import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.service.ArticleService;
 import com.wabon.blog.vo.ArticleVO;
@@ -43,9 +45,9 @@ public class ArticleController {
      * 获取已发布的文章列表
      * @return
      */
-    @GetMapping("/api/public/article/list")
-    public Result<Map<String, Object>> list(@RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize) {
-        Map<String, Object> map = articleService.getPublishedArticles(pageNum, pageSize);
+    @PostMapping("/api/public/article/list")
+    public Result<Map<String, Object>> list(@RequestBody ArticleSearchDTO dto) {
+        Map<String, Object> map = articleService.getPublishedArticles(dto);
         return Result.success(map);
     }
     /**
@@ -63,9 +65,14 @@ public class ArticleController {
      * @return
      */
     @GetMapping("/api/article/my")
-    public Result<Map<String, Object>> my(@RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize, HttpServletRequest request) {
+    public Result<Map<String, Object>> my(@RequestParam(defaultValue = "1") int pageNum, @RequestParam(defaultValue = "10") int pageSize, @RequestParam(required = false) Integer status, HttpServletRequest request) {
         Integer userId = (Integer)request.getAttribute("userId");
-        Map<String, Object> map = articleService.getMyArticles(userId, pageNum, pageSize);
+        ArticleListPagDTO dto = new ArticleListPagDTO();
+        dto.setPageNum(pageNum);
+        dto.setPageSize(pageSize);
+        dto.setStatus(status);
+        dto.setUserId(userId);
+        Map<String, Object> map = articleService.getMyArticles(dto);
         return Result.success(map);
     }
 

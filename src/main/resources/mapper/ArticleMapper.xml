@@ -29,8 +29,25 @@
             LEFT JOIN user u ON a.user_id = u.id
             LEFT JOIN category c ON a.category_id = c.id
         WHERE a.status = 1
+        <if test="dto.keyword != null and dto.keyword !=''">
+            AND a.title LIKE CONCAT('%', #{dto.keyword}, '%')
+        </if>
+        <if test="dto.categoryId != null">
+            AND a.category_id = #{dto.categoryId}
+        </if>
         ORDER BY a.create_time DESC
-        LIMIT #{offset}, #{pageSize}
+        LIMIT #{offset}, #{dto.pageSize}
+    </select>
+    <select id="countPublishedArticles" resultType="int">
+        SELECT count(*)
+        FROM article
+        WHERE status=1
+        <if test="keyword != null and keyword !=''">
+            AND title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
     </select>
 
     <!-- 根据ID查询文章详情 -->
@@ -50,6 +67,9 @@
         FROM article a
                  LEFT JOIN category c ON a.category_id = c.id
         WHERE a.user_id = #{userId}
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
         ORDER BY a.create_time DESC
         LIMIT #{offset}, #{pageSize}
     </select>
