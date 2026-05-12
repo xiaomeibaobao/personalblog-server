@@ -194,4 +194,16 @@ public class ArticleService {
             }
         }
     }
+
+    /**
+     * 获取文章点赞量
+     * @param articleId
+     * @return
+     */
+    public Integer getLikeCount(Integer articleId) {
+        if(articleMapper.countById(articleId) <= 0) {
+            throw new BusinessException(404, "文章不存在");
+        }
+        return articleMapper.getLikeCount(articleId);
+    }
 }

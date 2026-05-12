@@ -54,6 +54,21 @@ public interface ArticleMapper {
      */
     @Update("UPDATE article SET view_count = view_count + 1 WHERE id = #{id}")
     int incrementViewCount(Integer id);
+
+    /**
+     * 增加阅读量
+     * @param id
+     * @return
+     */
+    @Update("UPDATE article SET like_count = like_count + 1 WHERE id = #{id}")
+    int incrementLikeCount(Integer id);
+    /**
+     * 减少点赞量
+     * @param id
+     * @return
+     */
+    @Update("UPDATE article SET like_count = like_count - 1 WHERE id = #{id}")
+    int decrementLikeCount(Integer id);
     @Select("SELECT COUNT(*) FROM article WHERE id=#{id}")
     int countById(Integer id);
     @Update("UPDATE article SET status=#{status} WHERE id = #{id}")
@@ -62,4 +77,6 @@ public interface ArticleMapper {
     Integer countPublishedArticles(ArticleSearchDTO dto);
     @Select("SELECT COUNT(*) FROM article WHERE user_id=#{userId}")
     int countByUserId(@Param("userId") Integer userId);
+    @Select("SELECT like_count FROM article WHERE id=#{articleId}")
+    int getLikeCount(@Param("articleId") Integer articleId);
 }

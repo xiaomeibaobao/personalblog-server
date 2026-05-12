@@ -1,0 +1,69 @@
+package com.wabon.blog.service;
+
+import com.wabon.blog.exception.BusinessException;
+import com.wabon.blog.mapper.ArticleLikeMapper;
+import com.wabon.blog.mapper.ArticleMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * @author 220419
+ * @description
+ * @date 2026/5/12
+ */
+@Service
+public class ArticleLikeService {
+    @Autowired
+    private ArticleLikeMapper articleLikeMapper;
+    @Autowired
+    private ArticleMapper articleMapper;
+
+    /**
+     * 文章点赞
+     * @param articleId
+     * @param userId
+     * @return
+     */
+    @Transactional
+    public boolean articleLike(Integer articleId, Integer userId) {
+        if(articleMapper.countById(articleId) <= 0) {
+            throw new BusinessException(404, "文章不存在");
+        }
+        if(articleLikeMapper.count(articleId, userId) > 0) {
+            throw new BusinessException(400, "已经点过赞了");
+        }
+        articleLikeMapper.insert(articleId, userId);
+        articleMapper.incrementLikeCount(articleId);
+        return true;
+    }
+
+    /**
+     * 取消点赞
+     * @param articleId
+     * @param userId
+     * @return
+     */
+    @Transactional
+    public boolean articleUnLike(Integer articleId, Integer userId) {
+        if(articleMapper.countById(articleId) <= 0) {
+            throw new BusinessException(404, "文章不存在");
+        }
+        if(articleLikeMapper.count(articleId, userId) <= 0) {
+            throw new BusinessException(400, "没有点过赞");
+        }
+        articleLikeMapper.delete(articleId, userId);
+        articleMapper.decrementLikeCount(articleId);
+        return true;
+    }
+
+    /**
+     * 是否点赞
+     * @param articleId
+     * @param userId
+     * @return
+     */
+    public boolean isLike(Integer articleId, Integer userId) {
+        return articleLikeMapper.count(articleId, userId) > 0;
+    }
+}

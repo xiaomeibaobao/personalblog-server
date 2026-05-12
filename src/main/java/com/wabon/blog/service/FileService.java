@@ -20,7 +20,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 public class FileService {
-    private final String uploadDir = System.getProperty("user.dir") + File.separator + "uploads";;
+    private final String uploadDir = System.getProperty("user.dir") + File.separator + "uploads";
     // 允许上传图片类型
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpeg", "image/png", "image/gif", "iamge/webp");
     // 最大文件大小 10MB
