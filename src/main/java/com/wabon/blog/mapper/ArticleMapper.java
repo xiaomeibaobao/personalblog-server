@@ -75,8 +75,12 @@ public interface ArticleMapper {
     int updateStatus(ChangeArticleStatusDTO dto);
 //    @Select("SELECT COUNT(*) FROM article WHERE status=1")
     Integer countPublishedArticles(ArticleSearchDTO dto);
+    // 获取用户的文章总数
     @Select("SELECT COUNT(*) FROM article WHERE user_id=#{userId}")
     int countByUserId(@Param("userId") Integer userId);
+    // 获取用户发布或者草稿的文章总数
+    @Select("SELECT COUNT(*) FROM article WHERE user_id=#{userId} AND status=#{status}")
+    int countByUserIdAndStatus(@Param("userId") Integer userId, @Param("status") Integer status);
     @Select("SELECT like_count FROM article WHERE id=#{articleId}")
     int getLikeCount(@Param("articleId") Integer articleId);
 }

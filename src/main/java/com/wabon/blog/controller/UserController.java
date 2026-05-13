@@ -6,6 +6,7 @@ import com.wabon.blog.dto.ChangePasswordDTO;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.service.UserService;
+import com.wabon.blog.vo.UserProfileVO;
 import com.wabon.blog.vo.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -13,6 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Options;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author 220419
@@ -71,5 +75,32 @@ public class UserController {
         Integer userId = (Integer)request.getAttribute("userId");
         UserVO user = userService.getUserInfo(userId);
         return Result.success(user);
+    }
+
+    /**
+     * 获取用户个人主页信息
+     * @param userId
+     * @return
+     */
+    @GetMapping("/profile")
+    public Result<UserProfileVO> getUserProfileInfo(@RequestParam Integer userId) {
+        UserProfileVO profile = userService.getUserProfile(userId);
+        return Result.success(profile);
+    }
+
+    /**
+     * 获取用户发布的文章列表
+     * @param pageNum
+     * @param pageSize
+     * @param userId
+     * @return
+     */
+    @GetMapping("/articles")
+    public Result<Map<String, Object>> getUserPublishArticles(
+            @RequestParam Integer userId,
+            @RequestParam(defaultValue="1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        Map<String, Object> articles = userService.getUserArticles(userId, pageNum, pageSize);
+        return Result.success(articles);
     }
 }

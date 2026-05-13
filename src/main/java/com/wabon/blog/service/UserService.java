@@ -4,14 +4,21 @@ import com.wabon.blog.Entity.User;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.exception.BusinessException;
+import com.wabon.blog.mapper.ArticleMapper;
 import com.wabon.blog.mapper.UserMapper;
 import com.wabon.blog.utils.JwtUtil;
 import com.wabon.blog.utils.PasswordUtil;
+import com.wabon.blog.vo.ArticleVO;
+import com.wabon.blog.vo.UserProfileVO;
 import com.wabon.blog.vo.UserVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author 220419
@@ -23,6 +30,8 @@ import org.springframework.stereotype.Service;
 public class UserService {
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private ArticleMapper articleMapper;
 
     @Autowired
     private JwtUtil jwtUtil;
@@ -84,5 +93,46 @@ public class UserService {
         BeanUtils.copyProperties(user, userVO);
         log.info("用户信息:{}", user);
         return userVO;
+    }
+
+    /**
+     * 获取用户个人主页信息
+     * @param userId
+     * @return
+     */
+    public UserProfileVO getUserProfile(Integer userId) {
+        UserProfileVO profile = userMapper.getUserProfile(userId);
+        log.info("用户信息：{}", profile);
+        if(profile == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        profile.setArticleCount(userMapper.countArticle(userId));
+        profile.setTotalViewCount(userMapper.getTotalViewCount(userId));
+        profile.setTotalLikeCount(userMapper.getTotalLikeCount(userId));
+        return profile;
+    }
+
+    /**
+     * 获取用户发布的文章列表
+     * @param userId
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    public Map<String, Object> getUserArticles(Integer userId, int pageNum, int pageSize) {
+        if(userMapper.findById(userId) == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        int offset = (pageNum - 1) * pageSize;
+        List<ArticleVO> articleList = articleMapper.getMyArticles(userId, 1, offset, pageSize);
+        int total = articleMapper.countByUserIdAndStatus(userId, 1);
+        int totalPages = (int)Math.ceil((double)total / pageSize);
+        Map<String, Object> map = new HashMap<>();
+        map.put("total", total);
+        map.put("totalPages", totalPages);
+        map.put("records", articleList);
+        map.put("pageNum", pageNum);
+        map.put("pageSize", pageSize);
+        return map;
     }
 }
