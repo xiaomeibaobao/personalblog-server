@@ -53,4 +53,9 @@ public class TagController {
         tagService.deleteTag(tagId);
         return Result.success("标签删除成功");
     }
+    // 批量新增标签
+    @PostMapping("/batchinsert")
+    public Result<List<Integer>> batchInsertTag(@Valid @RequestBody List<String> list) {
+        return Result.success(tagService.batchInsertTag(list));
+    }
 }

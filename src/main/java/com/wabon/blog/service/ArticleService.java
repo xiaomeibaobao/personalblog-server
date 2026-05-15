@@ -66,19 +66,28 @@ public class ArticleService {
         log.info("用户{}发布文章成功", userId);
         // 保存标签关联
         if(articlePublishDTO.getTagIds() != null && !articlePublishDTO.getTagIds().isEmpty()) {
+//            for(Integer tagId : articlePublishDTO.getTagIds()) {
+//                if(tagMapper.getTagById(tagId) == null) {
+//                    throw new BusinessException(404, "标签不存在");
+//                }
+//                int articleTagIdx = articleTagMapper.insert(article.getId(), tagId);
+//                if(articleTagIdx <= 0) {
+//                    throw new BusinessException("标签关联失败");
+//                }
+//                int tagIdx = tagMapper.decrementUseCount(tagId);
+//                if(tagIdx <= 0) {
+//                    throw new BusinessException("更新标签使用次数失败");
+//                }
+//            }
+            List<Map<String, Integer>> list = new ArrayList<>();
             for(Integer tagId : articlePublishDTO.getTagIds()) {
-                if(tagMapper.getTagById(tagId) == null) {
-                    throw new BusinessException(404, "标签不存在");
-                }
-                int articleTagIdx = articleTagMapper.insert(article.getId(), tagId);
-                if(articleTagIdx <= 0) {
-                    throw new BusinessException("标签关联失败");
-                }
-                int tagIdx = tagMapper.decrementUseCount(tagId);
-                if(tagIdx <= 0) {
-                    throw new BusinessException("更新标签使用次数失败");
-                }
+                tagMapper.decrementUseCount(tagId);
+                Map<String, Integer> map = new HashMap<>();
+                map.put("tagId", tagId);
+                map.put("articleId", article.getId());
+                list.add(map);
             }
+            articleTagMapper.batchInsert(list);
         }
         return article.getId();
     }

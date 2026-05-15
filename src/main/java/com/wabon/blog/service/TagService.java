@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -92,5 +93,30 @@ public class TagService {
             throw new BusinessException("删除标签失败");
         }
         log.info("标签删除成功：{}", tag.getName());
+    }
+    // 批量新增标签
+    public List<Integer> batchInsertTag(List<String> tagNames) {
+        if(tagNames == null || tagNames.size() == 0) {
+            return new ArrayList<Integer>();
+        }
+        List<Integer> resultIds = new ArrayList<>();
+        for (String name : tagNames) {
+            if(name == null || name.length() == 0) {
+                continue;
+            }
+            name = name.trim();
+            Tag tag = tagMapper.getTagByName(name);
+            if (tag != null) {
+                resultIds.add(tag.getId());
+                log.debug("标签已存在：{}，ID:{}", tag.getName(), tag.getId());
+            } else {
+                Tag newTag = new Tag();
+                newTag.setName(name);
+                tagMapper.addTag(newTag);
+                resultIds.add(newTag.getId());
+                log.debug("新增标签：{}，ID:{}", name, newTag.getId());
+            }
+        }
+        return resultIds;
     }
 }

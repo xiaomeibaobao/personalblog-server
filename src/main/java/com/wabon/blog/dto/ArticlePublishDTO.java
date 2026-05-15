@@ -1,6 +1,7 @@
 package com.wabon.blog.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class ArticlePublishDTO {
     private String content;
     private String summary;
     private String cover;
+    @NotNull(message="请选择分类")
     private Integer categoryId;
     private Integer status;
     private List<Integer> tagIds;

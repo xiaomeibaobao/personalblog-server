@@ -41,4 +41,6 @@ public interface TagMapper {
     // 标签使用次数-1
     @Update("UPDATE tag SET use_count=use_count-1 WHERE id=#{tagId}")
     int incrementUseCount(Integer tagId);
+    // 批量插入标签
+    void batchInsert(List<String> tagNames);
 }
