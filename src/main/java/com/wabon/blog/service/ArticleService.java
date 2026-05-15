@@ -1,22 +1,24 @@
 package com.wabon.blog.service;
 
 import com.wabon.blog.Entity.Article;
+import com.wabon.blog.Entity.Tag;
 import com.wabon.blog.dto.ArticleListPagDTO;
 import com.wabon.blog.dto.ArticlePublishDTO;
 import com.wabon.blog.dto.ArticleSearchDTO;
 import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.ArticleMapper;
+import com.wabon.blog.mapper.ArticleTagMapper;
 import com.wabon.blog.mapper.CategoryMapper;
+import com.wabon.blog.mapper.TagMapper;
 import com.wabon.blog.vo.ArticleVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author 220419
@@ -30,6 +32,10 @@ public class ArticleService {
     private ArticleMapper articleMapper;
     @Autowired
     private CategoryMapper categoryMapper;
+    @Autowired
+    private TagMapper tagMapper;
+    @Autowired
+    private ArticleTagMapper articleTagMapper;
 
     /**
      * 发布文章
@@ -37,6 +43,7 @@ public class ArticleService {
      * @param userId
      * @return
      */
+    @Transactional
     public Integer publishArticle(ArticlePublishDTO articlePublishDTO, Integer userId) {
         if(articlePublishDTO.getCategoryId() != null) {
             int count = categoryMapper.countById(articlePublishDTO.getCategoryId());
@@ -57,6 +64,22 @@ public class ArticleService {
             throw new BusinessException("发布文章失败");
         }
         log.info("用户{}发布文章成功", userId);
+        // 保存标签关联
+        if(articlePublishDTO.getTagIds() != null && !articlePublishDTO.getTagIds().isEmpty()) {
+            for(Integer tagId : articlePublishDTO.getTagIds()) {
+                if(tagMapper.getTagById(tagId) == null) {
+                    throw new BusinessException(404, "标签不存在");
+                }
+                int articleTagIdx = articleTagMapper.insert(article.getId(), tagId);
+                if(articleTagIdx <= 0) {
+                    throw new BusinessException("标签关联失败");
+                }
+                int tagIdx = tagMapper.decrementUseCount(tagId);
+                if(tagIdx <= 0) {
+                    throw new BusinessException("更新标签使用次数失败");
+                }
+            }
+        }
         return article.getId();
     }
 
@@ -69,6 +92,7 @@ public class ArticleService {
         int pageSize = dto.getPageSize();
         int offset = (pageNum - 1) * pageSize;
         List<ArticleVO> articles = articleMapper.getPublishedArticles(dto, offset);
+        log.info("文章列表：{}", articles);
         Integer total = articleMapper.countPublishedArticles(dto) == null ? 0 : articleMapper.countPublishedArticles(dto);
         log.info("total:{}",total);
         int totalPages = (int) Math.ceil((double)total / pageSize);
@@ -93,12 +117,15 @@ public class ArticleService {
         if(article == null) {
             throw new BusinessException(404, "文章不存在");
         }
+        // 获取文章标签
+        List<Tag> tags = articleTagMapper.getTagsByArticleId(id);
+        article.setTags(tags);
         return article;
     }
 
     /**
      * 获取我的文章详情
-     * @param userId
+     * @param dto
      * @return
      */
     public Map<String, Object> getMyArticles(ArticleListPagDTO dto) {
@@ -124,7 +151,9 @@ public class ArticleService {
      * @param articlePublishDTO
      * @param userId
      */
+    @Transactional
     public void updateArticle(ArticlePublishDTO articlePublishDTO, Integer userId) {
+        log.info("标签列表：{}", articlePublishDTO.getTagIds());
         ArticleVO articlevo = articleMapper.getArticleById(articlePublishDTO.getId());
         if(articlePublishDTO.getCategoryId() != null) {
             int count = categoryMapper.countById(articlePublishDTO.getCategoryId());
@@ -151,6 +180,29 @@ public class ArticleService {
             throw new BusinessException("更新文章失败");
         }
         log.info("用户 {} 更新文章成功，文章ID：{}", userId, articlePublishDTO.getId());
+        if(articlePublishDTO.getTagIds() != null) {
+            List<Integer> tagIds = articlePublishDTO.getTagIds();
+            List<Tag> oldTags = articleTagMapper.getTagsByArticleId(article.getId());
+            Set<Integer> oldTagIds = oldTags.stream().map(Tag::getId).collect(Collectors.toSet());
+            Set<Integer> toDeleteTagIds = new HashSet<>(oldTagIds);
+            toDeleteTagIds.removeAll(tagIds);
+            Set<Integer> toAddTagIds = new HashSet<>(tagIds);
+            toAddTagIds.removeAll(oldTagIds);
+            for(Integer tagId: toDeleteTagIds) {
+                articleTagMapper.deleteByArticleIdAndTagId(article.getId(), tagId);
+                tagMapper.incrementUseCount(tagId);
+                log.debug("删除文章标签关联：article={},tagId={}", article.getId(), tagId);
+            }
+            for(Integer tagId: toAddTagIds) {
+                if(tagMapper.getTagById(tagId) == null) {
+                    throw new BusinessException(404, "标签不存在：" + tagId);
+                }
+                articleTagMapper.insert(article.getId(), tagId);
+                tagMapper.decrementUseCount(tagId);
+                log.debug("新增文章标签关联：article={},tagId={}", article.getId(), tagId);
+            }
+        }
+
     }
     public void deleteArticle(Integer id, Integer userId) {
         ArticleVO articleVO = articleMapper.getArticleById(id);

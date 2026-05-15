@@ -28,6 +28,7 @@
         FROM article a
             LEFT JOIN user u ON a.user_id = u.id
             LEFT JOIN category c ON a.category_id = c.id
+            LEFT JOIN article_tag at ON at.article_id = a.id
         WHERE a.status = 1
         <if test="dto.keyword != null and dto.keyword !=''">
             AND a.title LIKE CONCAT('%', #{dto.keyword}, '%')
@@ -35,18 +36,25 @@
         <if test="dto.categoryId != null">
             AND a.category_id = #{dto.categoryId}
         </if>
+        <if test="dto.tagId != null">
+            AND at.tag_id=#{dto.tagId}
+        </if>
         ORDER BY a.create_time DESC
         LIMIT #{offset}, #{dto.pageSize}
     </select>
     <select id="countPublishedArticles" resultType="int">
         SELECT count(*)
-        FROM article
-        WHERE status=1
+        FROM article a
+        LEFT JOIN article_tag at ON at.article_id = a.id
+        WHERE a.status=1
         <if test="keyword != null and keyword !=''">
-            AND title LIKE CONCAT('%', #{keyword}, '%')
+            AND a.title LIKE CONCAT('%', #{keyword}, '%')
         </if>
         <if test="categoryId != null">
-            AND category_id = #{categoryId}
+            AND a.category_id = #{categoryId}
+        </if>
+        <if test="tagId != null">
+            AND at.tag_id=#{tagId}
         </if>
     </select>
 

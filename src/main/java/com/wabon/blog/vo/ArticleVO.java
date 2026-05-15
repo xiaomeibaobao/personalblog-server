@@ -1,8 +1,10 @@
 package com.wabon.blog.vo;
 
+import com.wabon.blog.Entity.Tag;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author 220419
@@ -23,6 +25,7 @@ public class ArticleVO {
     private Integer viewCount;
     private Integer likeCount;
     private Integer status;
+    private List<Tag> tags;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

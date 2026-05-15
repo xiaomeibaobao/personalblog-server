@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wabon.blog.mapper.ArticleTagMapper">
+    <!-- 获取文章的所有标签 -->
+    <select id="getTagsByArticleId" resultType="Tag">
+        SELECT t.*
+        FROM tag t
+        INNER JOIN article_tag at ON at.tag_id = t.id
+        WHERE at.article_id =#{articleId}
+        ORDER BY t.id
+    </select>
+    <select id="getArticleCountByTagId" resultType="int">
+        SELECT count(*)
+        FROM article_tag
+        WHERE tag_id=#{tagId}
+    </select>
+    <insert id="batchInsert">
+        INSERT INTO article_tag(article_id, tag_id) VALUES
+            <foreach collection="list" item="item" separator=",">
+                (#{item.articleId}, #{item.tagId})
+            </foreach>
+    </insert>
+</mapper>

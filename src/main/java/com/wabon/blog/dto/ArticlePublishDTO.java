@@ -3,6 +3,8 @@ package com.wabon.blog.dto;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author 220419
  * @description
@@ -19,4 +21,5 @@ public class ArticlePublishDTO {
     private String cover;
     private Integer categoryId;
     private Integer status;
+    private List<Integer> tagIds;
 }
