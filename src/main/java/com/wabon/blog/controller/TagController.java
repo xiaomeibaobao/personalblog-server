@@ -1,12 +1,11 @@
 package com.wabon.blog.controller;
 
-import com.wabon.blog.Entity.Tag;
+import com.wabon.blog.entity.Tag;
 import com.wabon.blog.common.Result;
 import com.wabon.blog.dto.TagDTO;
 import com.wabon.blog.service.TagService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -57,5 +56,11 @@ public class TagController {
     @PostMapping("/batchinsert")
     public Result<List<Integer>> batchInsertTag(@Valid @RequestBody List<String> list) {
         return Result.success(tagService.batchInsertTag(list));
+    }
+    // 批量删除标签
+    @PostMapping("/batchdelete")
+    public Result<String> batchDeleteTag(@RequestBody List<Integer> tagIds) {
+        tagService.batchDeleteTag(tagIds);
+        return Result.success("批量删除标签成功");
     }
 }

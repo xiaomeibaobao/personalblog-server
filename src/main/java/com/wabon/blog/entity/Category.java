@@ -1,4 +1,4 @@
-package com.wabon.blog.Entity;
+package com.wabon.blog.entity;
 
 import lombok.Data;
 
@@ -7,12 +7,11 @@ import java.time.LocalDateTime;
 /**
  * @author 220419
  * @description
- * @date 2026/5/13
+ * @date 2026/4/28
  */
 @Data
-public class Tag {
+public class Category {
     private Integer id;
     private String name;
-    private Integer useCount;
-    private LocalDateTime createTime;
+    private LocalDateTime create_time;
 }

@@ -8,4 +8,10 @@
             (#{item})
         </foreach>
     </insert>
+    <delete id="batchDelete">
+        DELETE FROM tag WHERE id IN
+        <foreach collection="tagsId" item="id" open='(' separator="," close=')'>
+            #{id}
+        </foreach>
+    </delete>
 </mapper>

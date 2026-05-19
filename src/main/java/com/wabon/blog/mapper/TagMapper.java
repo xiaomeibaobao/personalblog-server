@@ -1,7 +1,6 @@
 package com.wabon.blog.mapper;
 
-import com.wabon.blog.Entity.Tag;
-import com.wabon.blog.dto.TagDTO;
+import com.wabon.blog.entity.Tag;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -43,4 +42,5 @@ public interface TagMapper {
     int incrementUseCount(Integer tagId);
     // 批量插入标签
     void batchInsert(List<String> tagNames);
+    void batchDelete(@Param("tagsId") List<Integer> tagsId);
 }

@@ -1,6 +1,5 @@
 package com.wabon.blog.controller;
 
-import com.wabon.blog.Entity.Article;
 import com.wabon.blog.common.Result;
 import com.wabon.blog.dto.ArticleListPagDTO;
 import com.wabon.blog.dto.ArticlePublishDTO;
@@ -14,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 /**

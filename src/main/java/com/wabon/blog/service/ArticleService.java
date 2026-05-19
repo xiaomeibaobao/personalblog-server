@@ -1,7 +1,7 @@
 package com.wabon.blog.service;
 
-import com.wabon.blog.Entity.Article;
-import com.wabon.blog.Entity.Tag;
+import com.wabon.blog.entity.Article;
+import com.wabon.blog.entity.Tag;
 import com.wabon.blog.dto.ArticleListPagDTO;
 import com.wabon.blog.dto.ArticlePublishDTO;
 import com.wabon.blog.dto.ArticleSearchDTO;
@@ -213,6 +213,7 @@ public class ArticleService {
         }
 
     }
+    @Transactional
     public void deleteArticle(Integer id, Integer userId) {
         ArticleVO articleVO = articleMapper.getArticleById(id);
         if(articleVO == null) {
@@ -221,11 +222,16 @@ public class ArticleService {
         if(!articleVO.getUserId().equals(userId)) {
             throw new BusinessException(403, "无权删除他人的文章");
         }
+        // 获取文章使用的标签列表
+        List<Tag> tags = articleTagMapper.getTagsByArticleId(id);
+        // 减少标签次数
+        tags.forEach(tag -> tagMapper.incrementUseCount(tag.getId()));
         int rows = articleMapper.deleteById(id);
         if (rows <= 0) {
             throw new BusinessException("删除文章失败");
         }
         log.info("用户{}删除文章成功，文章ID：{}", userId, id);
+
     }
     public void checkArticle(Integer id) {
         Integer count = articleMapper.countById(id);

@@ -3,7 +3,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.wabon.blog.mapper.ArticleTagMapper">
     <!-- 获取文章的所有标签 -->
-    <select id="getTagsByArticleId" resultType="Tag">
+    <select id="getTagsByArticleId" resultType="com.wabon.blog.entity.Tag">
         SELECT t.*
         FROM tag t
         INNER JOIN article_tag at ON at.tag_id = t.id

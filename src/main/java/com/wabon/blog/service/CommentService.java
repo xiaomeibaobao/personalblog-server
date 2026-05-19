@@ -1,9 +1,8 @@
 package com.wabon.blog.service;
 
-import com.wabon.blog.Entity.Comment;
+import com.wabon.blog.entity.Comment;
 import com.wabon.blog.dto.CommentCreateDTO;
 import com.wabon.blog.exception.BusinessException;
-import com.wabon.blog.mapper.ArticleMapper;
 import com.wabon.blog.mapper.CommentMapper;
 import com.wabon.blog.vo.CommentVO;
 import lombok.extern.slf4j.Slf4j;

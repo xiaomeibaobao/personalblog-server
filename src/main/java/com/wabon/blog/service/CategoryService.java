@@ -1,6 +1,6 @@
 package com.wabon.blog.service;
 
-import com.wabon.blog.Entity.Category;
+import com.wabon.blog.entity.Category;
 import com.wabon.blog.dto.CategoryDTO;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.CategoryMapper;

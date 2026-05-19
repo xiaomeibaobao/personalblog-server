@@ -1,4 +1,4 @@
-package com.wabon.blog.Entity;
+package com.wabon.blog.entity;
 
 import lombok.Data;
 

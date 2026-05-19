@@ -1,6 +1,6 @@
 package com.wabon.blog.service;
 
-import com.wabon.blog.Entity.User;
+import com.wabon.blog.entity.User;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.exception.BusinessException;

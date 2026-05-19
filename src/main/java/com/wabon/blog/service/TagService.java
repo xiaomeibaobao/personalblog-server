@@ -1,6 +1,6 @@
 package com.wabon.blog.service;
 
-import com.wabon.blog.Entity.Tag;
+import com.wabon.blog.entity.Tag;
 import com.wabon.blog.dto.TagDTO;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.ArticleTagMapper;
@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StopWatch;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,6 +101,16 @@ public class TagService {
             return new ArrayList<Integer>();
         }
         List<Integer> resultIds = new ArrayList<>();
+//        StopWatch stopWatch = new StopWatch();
+//        stopWatch.start("循环插入");
+//        for(String tagName : tagNames) {
+//            Tag tag = new Tag();
+//            tag.setName(tagName);
+//            tagMapper.addTag(tag);
+//        }
+//        tagMapper.batchInsert(tagNames);
+//        stopWatch.stop();
+//        log.info(stopWatch.prettyPrint());
         for (String name : tagNames) {
             if(name == null || name.length() == 0) {
                 continue;
@@ -118,5 +129,12 @@ public class TagService {
             }
         }
         return resultIds;
+    }
+    // 批量删除标签
+    public void batchDeleteTag(List<Integer> tagIds) {
+        if(tagIds == null || tagIds.size() == 0) {
+            throw new BusinessException(400, "请选择要删除的标签");
+        }
+        tagMapper.batchDelete(tagIds);
     }
 }

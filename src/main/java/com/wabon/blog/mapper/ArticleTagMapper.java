@@ -1,7 +1,6 @@
 package com.wabon.blog.mapper;
 
-import com.wabon.blog.Entity.ArticleTag;
-import com.wabon.blog.Entity.Tag;
+import com.wabon.blog.entity.Tag;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

@@ -1,10 +1,9 @@
 package com.wabon.blog.controller;
 
-import com.wabon.blog.Entity.Category;
+import com.wabon.blog.entity.Category;
 import com.wabon.blog.common.Result;
 import com.wabon.blog.dto.CategoryDTO;
 import com.wabon.blog.service.CategoryService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

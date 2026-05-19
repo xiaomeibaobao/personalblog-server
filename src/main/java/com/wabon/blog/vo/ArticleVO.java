@@ -1,6 +1,6 @@
 package com.wabon.blog.vo;
 
-import com.wabon.blog.Entity.Tag;
+import com.wabon.blog.entity.Tag;
 import lombok.Data;
 
 import java.time.LocalDateTime;

@@ -1,6 +1,6 @@
 package com.wabon.blog.mapper;
 
-import com.wabon.blog.Entity.User;
+import com.wabon.blog.entity.User;
 import com.wabon.blog.vo.UserProfileVO;
 import org.apache.ibatis.annotations.*;
 

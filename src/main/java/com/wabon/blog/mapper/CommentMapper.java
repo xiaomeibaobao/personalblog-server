@@ -1,6 +1,6 @@
 package com.wabon.blog.mapper;
 
-import com.wabon.blog.Entity.Comment;
+import com.wabon.blog.entity.Comment;
 import com.wabon.blog.vo.CommentVO;
 import org.apache.ibatis.annotations.*;
 

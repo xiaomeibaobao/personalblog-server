@@ -1,6 +1,6 @@
 package com.wabon.blog.mapper;
 
-import com.wabon.blog.Entity.Article;
+import com.wabon.blog.entity.Article;
 import com.wabon.blog.dto.ArticleSearchDTO;
 import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.vo.ArticleVO;
