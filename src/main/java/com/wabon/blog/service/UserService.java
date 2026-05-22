@@ -1,5 +1,6 @@
 package com.wabon.blog.service;
 
+import com.wabon.blog.common.PageResult;
 import com.wabon.blog.entity.User;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
@@ -119,7 +120,7 @@ public class UserService {
      * @param pageSize
      * @return
      */
-    public Map<String, Object> getUserArticles(Integer userId, int pageNum, int pageSize) {
+    public PageResult<ArticleVO> getUserArticles(Integer userId, int pageNum, int pageSize) {
         if(userMapper.findById(userId) == null) {
             throw new BusinessException(404, "用户不存在");
         }
@@ -127,12 +128,12 @@ public class UserService {
         List<ArticleVO> articleList = articleMapper.getMyArticles(userId, 1, offset, pageSize);
         int total = articleMapper.countByUserIdAndStatus(userId, 1);
         int totalPages = (int)Math.ceil((double)total / pageSize);
-        Map<String, Object> map = new HashMap<>();
-        map.put("total", total);
-        map.put("totalPages", totalPages);
-        map.put("records", articleList);
-        map.put("pageNum", pageNum);
-        map.put("pageSize", pageSize);
-        return map;
+        PageResult<ArticleVO> pageResult = new PageResult<>();
+        pageResult.setTotal((long)total);
+        pageResult.setTotalPages(totalPages);
+        pageResult.setRecords(articleList);
+        pageResult.setPageNum(pageNum);
+        pageResult.setPageSize(pageSize);
+        return pageResult;
     }
 }

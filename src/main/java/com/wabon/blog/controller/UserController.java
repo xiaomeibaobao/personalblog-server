@@ -1,12 +1,17 @@
 package com.wabon.blog.controller;
 
+import com.wabon.blog.common.PageResult;
 import com.wabon.blog.common.Result;
 import com.wabon.blog.dto.ChangePasswordDTO;
 import com.wabon.blog.dto.LoginRequest;
 import com.wabon.blog.dto.RegisterRequest;
 import com.wabon.blog.service.UserService;
+import com.wabon.blog.vo.ArticleVO;
 import com.wabon.blog.vo.UserProfileVO;
 import com.wabon.blog.vo.UserVO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +25,7 @@ import java.util.Map;
  * @description
  * @date 2026/4/28
  */
+@Tag(name = "用户管理")
 @Slf4j
 @RestController
 @RequestMapping("/api/user")
@@ -27,46 +33,28 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    /**
-     * 用户注册
-     * @param registerRequest
-     * @return
-     */
+    @Operation(summary = "用户注册")
     @PostMapping("/register")
     public Result<String> register(@Valid @RequestBody RegisterRequest registerRequest) {
         userService.register(registerRequest);
         return Result.success("注册成功");
     }
 
-    /**
-     * 用户登录
-     * @param loginRequest
-     * @return
-     */
+    @Operation(summary = "用户登录")
     @PostMapping("/login")
     public Result<String> login(@Valid @RequestBody LoginRequest loginRequest) {
-        log.info("触发登录");
         String token = userService.login(loginRequest);
         return Result.success(token);
     }
 
-    /**
-     * 修改密码
-     * @param dto
-     * @return
-     */
+    @Operation(summary = "修改密码")
     @PostMapping("/changepassword")
     public Result<String> changePassword(@Valid @RequestBody ChangePasswordDTO dto) {
-        log.info("修改密码数据{}", dto);
         userService.changePassword(dto.getUserId(), dto.getOldPassword(), dto.getNewPassword());
         return Result.success("密码修改成功");
     }
 
-    /**
-     * 获取用户信息
-     * @param request
-     * @return
-     */
+    @Operation(summary = "获取用户信息")
     @GetMapping("/current")
     public Result<UserVO> getUserInfo(HttpServletRequest request) {
         Integer userId = (Integer)request.getAttribute("userId");
@@ -74,13 +62,11 @@ public class UserController {
         return Result.success(user);
     }
 
-    /**
-     * 获取用户个人主页信息
-     * @param userId
-     * @return
-     */
+    @Operation(summary = "获取用户个人主页信息")
     @GetMapping("/profile")
-    public Result<UserProfileVO> getUserProfileInfo(@RequestParam Integer userId) {
+    public Result<UserProfileVO> getUserProfileInfo(
+            @Parameter(description = "用户ID", required = true)
+            @RequestParam Integer userId) {
         UserProfileVO profile = userService.getUserProfile(userId);
         return Result.success(profile);
     }
@@ -93,11 +79,14 @@ public class UserController {
      * @return
      */
     @GetMapping("/articles")
-    public Result<Map<String, Object>> getUserPublishArticles(
+    public Result<PageResult<ArticleVO>> getUserPublishArticles(
+            @Parameter(description = "用户ID", required = true)
             @RequestParam Integer userId,
+            @Parameter(description = "页码", required = true)
             @RequestParam(defaultValue="1") Integer pageNum,
+            @Parameter(description = "每页条数", required = true)
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        Map<String, Object> articles = userService.getUserArticles(userId, pageNum, pageSize);
+        PageResult<ArticleVO> articles = userService.getUserArticles(userId, pageNum, pageSize);
         return Result.success(articles);
     }
 }

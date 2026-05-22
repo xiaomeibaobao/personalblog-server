@@ -1,5 +1,6 @@
 package com.wabon.blog.service;
 
+import com.wabon.blog.common.PageResult;
 import com.wabon.blog.entity.Article;
 import com.wabon.blog.entity.Tag;
 import com.wabon.blog.dto.ArticleListPagDTO;
@@ -96,7 +97,7 @@ public class ArticleService {
      * 获取已发布的文章
      * @return
      */
-    public Map<String, Object> getPublishedArticles(ArticleSearchDTO dto) {
+    public PageResult<ArticleVO> getPublishedArticles(ArticleSearchDTO dto) {
         int pageNum = dto.getPageNum();
         int pageSize = dto.getPageSize();
         int offset = (pageNum - 1) * pageSize;
@@ -105,12 +106,12 @@ public class ArticleService {
         Integer total = articleMapper.countPublishedArticles(dto) == null ? 0 : articleMapper.countPublishedArticles(dto);
         log.info("total:{}",total);
         int totalPages = (int) Math.ceil((double)total / pageSize);
-        Map<String, Object> result = new HashMap<>();
-        result.put("records", articles);
-        result.put("total", total);
-        result.put("pageNum", pageNum);
-        result.put("pageSize", pageSize);
-        result.put("totalPages", totalPages);
+        PageResult result = new PageResult<>();
+        result.setRecords(articles);
+        result.setTotal((long)total);
+        result.setPageNum(pageNum);
+        result.setPageSize(pageSize);
+        result.setTotalPages(totalPages);
         return result;
     }
 
@@ -137,7 +138,7 @@ public class ArticleService {
      * @param dto
      * @return
      */
-    public Map<String, Object> getMyArticles(ArticleListPagDTO dto) {
+    public PageResult<ArticleVO> getMyArticles(ArticleListPagDTO dto) {
         int pageNum = dto.getPageNum();
         int pageSize = dto.getPageSize();
         int userId = dto.getUserId();
@@ -146,13 +147,13 @@ public class ArticleService {
         List<ArticleVO> articles = articleMapper.getMyArticles(userId, status, offset, pageSize);
         int total = articleMapper.countByUserId(userId);
         int totalPages = (int) Math.ceil((double)total / pageSize);
-        Map<String, Object> result = new HashMap<>();
-        result.put("records", articles);
-        result.put("total", total);
-        result.put("pageNum", pageNum);
-        result.put("pageSize", pageSize);
-        result.put("totalPages", totalPages);
-        return result;
+        PageResult<ArticleVO> pageResult = new PageResult<>();
+        pageResult.setRecords(articles);
+        pageResult.setTotal((long)total);
+        pageResult.setPageNum(pageNum);
+        pageResult.setPageSize(pageSize);
+        pageResult.setTotalPages(totalPages);
+        return pageResult;
     }
 
     /**
