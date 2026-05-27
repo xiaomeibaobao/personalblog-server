@@ -3,6 +3,7 @@ package com.wabon.blog.service;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.ArticleLikeMapper;
 import com.wabon.blog.mapper.ArticleMapper;
+import com.wabon.blog.utils.RedisUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,12 @@ public class ArticleLikeService {
     private ArticleLikeMapper articleLikeMapper;
     @Autowired
     private ArticleMapper articleMapper;
+    @Autowired
+    private ArticleService articleService;
+    @Autowired
+    private RedisUtils redisUtils;
+
+    private static final String HOT_LIKE_RANK_KEY = "rank:like";
 
     /**
      * 文章点赞
@@ -35,6 +42,8 @@ public class ArticleLikeService {
         }
         articleLikeMapper.insert(articleId, userId);
         articleMapper.incrementLikeCount(articleId);
+        redisUtils.zIncrementScore(HOT_LIKE_RANK_KEY, articleId.toString(), 1);
+        articleService.clearHotArticlesCache();
         return true;
     }
 
@@ -54,6 +63,7 @@ public class ArticleLikeService {
         }
         articleLikeMapper.delete(articleId, userId);
         articleMapper.decrementLikeCount(articleId);
+        articleService.clearHotArticlesCache();
         return true;
     }
 

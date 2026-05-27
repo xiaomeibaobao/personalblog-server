@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -103,5 +104,23 @@ public class ArticleController {
         } else {
             return Result.success("文章下架成功");
         }
+    }
+    @Operation(summary = "获取热门文章（按阅读量）")
+    @GetMapping("/api/hot/view")
+    public Result<List<ArticleVO>> getHotArticlesByView(
+            @Parameter(description = "获取数量，默认10")
+            @RequestParam(defaultValue = "10") int limit
+            ) {
+        List<ArticleVO> articles = articleService.getHotArticlesByView(limit);
+        return Result.success(articles);
+    }
+    @Operation(summary = "获取热门文章（按点赞量）")
+    @GetMapping("/api/hot/like")
+    public Result<List<ArticleVO>> getHotArticlesByLike(
+            @Parameter(description = "获取数量，默认10")
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        List<ArticleVO> articles = articleService.getHotArticlesByLike(limit);
+        return Result.success(articles);
     }
 }

@@ -12,13 +12,16 @@ import com.wabon.blog.mapper.ArticleMapper;
 import com.wabon.blog.mapper.ArticleTagMapper;
 import com.wabon.blog.mapper.CategoryMapper;
 import com.wabon.blog.mapper.TagMapper;
+import com.wabon.blog.utils.RedisUtils;
 import com.wabon.blog.vo.ArticleVO;
+import io.netty.util.Timeout;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -37,6 +40,100 @@ public class ArticleService {
     private TagMapper tagMapper;
     @Autowired
     private ArticleTagMapper articleTagMapper;
+    @Autowired
+    private RedisUtils redisUtils;
+
+    private static final String HOT_ARTICLES_BY_VIEW_KEY = "hot_articles_by_view";
+    private static final String HOT_ARTICLES_BY_LIKE_KEY = "hot_articles_by_like";
+    private static final long HOT_ARTICLES_TTL = 60 * 60;
+
+    private static final String HOT_VIEW_RANK_KEY = "rank:view";
+    private static final String HOT_LIKE_RANK_KEY = "rank:like";
+
+    /**
+     * 获取文章文章（按阅读量排序，带缓存）
+     * @param limit
+     * @return
+     */
+//    public List<ArticleVO> getHotArticlesByView(int limit) {
+//        // String方案
+//        String cacheKey = HOT_ARTICLES_BY_VIEW_KEY + ":" + limit;
+//        // 1、先从Redis获取
+//        List<ArticleVO> cached = (List<ArticleVO>) redisUtils.get(cacheKey);
+//        if(cached != null && !cached.isEmpty()) {
+//            log.info("从Redis获取热门文章（阅读量），数量：{}", cached.size());
+//            return cached;
+//        }
+//        // 2、从数据库查询
+//        log.info("从数据库查询热门文章（阅读量），limit：{}", limit);
+//        List<ArticleVO> articles = articleMapper.getHotArticles(limit);
+//        // 3、存入Redis
+//        if(articles != null && !articles.isEmpty()) {
+//            redisUtils.set(cacheKey, articles, HOT_ARTICLES_TTL, TimeUnit.SECONDS);
+//        }
+//        return articles;
+//    }
+    public List<ArticleVO> getHotArticlesByView(int limit) {
+        Set<Object> articleIds = redisUtils.zReverseRange(HOT_ARTICLES_BY_VIEW_KEY, 0, limit - 1);
+        if(articleIds == null || articleIds.isEmpty()) {
+            log.info("从数据库查询热门文章");
+            return articleMapper.getHotArticles(limit);
+        }
+        log.info("从Redis ZSet 获取热门文章，文章ID：{}", articleIds);
+        List<ArticleVO> articles = articleMapper.getByIds(articleIds);
+        return sortByOrder(articles, articleIds);
+    }
+
+    private List<ArticleVO> sortByOrder(List<ArticleVO> articles, Set<Object> articleIds) {
+        Map<Integer, ArticleVO> map = new HashMap<>();
+        for(ArticleVO article : articles) {
+            map.put(article.getId(), article);
+        }
+        List<ArticleVO> result = new ArrayList<>();
+        for(Object id : articleIds) {
+            ArticleVO article = map.get(Integer.parseInt(id.toString()));
+            if(article != null) {
+                result.add(article);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 获取热门文章（按点赞数排序，带缓存）
+     * @param limit
+     * @return
+     */
+    public List<ArticleVO> getHotArticlesByLike(int limit) {
+        String cacheKey = HOT_ARTICLES_BY_LIKE_KEY + ":" + limit;
+        List<ArticleVO> cached = (List<ArticleVO>) redisUtils.get(cacheKey);
+        if(cached != null && !cached.isEmpty()) {
+            log.info("从Redis获取热门文章（点赞数），数量：{}", cached.size());
+            return cached;
+        }
+        log.info("从数据库查询热门文章（点赞数），limit：{}", limit);
+        List<ArticleVO> articles = articleMapper.getHotArticlesByLikes(limit);
+        if(articles != null && !articles.isEmpty()) {
+            redisUtils.set(cacheKey, articles, HOT_ARTICLES_TTL, TimeUnit.SECONDS);
+        }
+        return articles;
+    }
+
+    /**
+     * 清空热门文章缓存
+     */
+    public void clearHotArticlesCache() {
+        // 清除所有热门文章相关的缓存
+        Set<String> keys = redisUtils.getKeys("hot_articles*");
+        log.info("缓存key：{}", keys);
+        if(keys != null && !keys.isEmpty()) {
+            for(String key : keys) {
+                redisUtils.delete(key);
+            }
+        }
+        log.info("清除所有热门文章缓存");
+    }
+
 
     /**
      * 发布文章
@@ -90,6 +187,10 @@ public class ArticleService {
             }
             articleTagMapper.batchInsert(list);
         }
+        // 添加到 Redis ZSet（初始分数为 0）
+        redisUtils.zAdd(HOT_VIEW_RANK_KEY, article.getId().toString(), 0);
+        redisUtils.zAdd(HOT_LIKE_RANK_KEY, article.getId().toString(), 0);
+        clearHotArticlesCache();
         return article.getId();
     }
 
@@ -130,6 +231,13 @@ public class ArticleService {
         // 获取文章标签
         List<Tag> tags = articleTagMapper.getTagsByArticleId(id);
         article.setTags(tags);
+        log.debug("文章阅读量+1，ID：{}", id);
+        Double score = redisUtils.zScore(HOT_VIEW_RANK_KEY, id.toString());
+        if(score == null) {
+            redisUtils.zAdd(HOT_VIEW_RANK_KEY, id.toString(), article.getViewCount());
+        } else {
+            redisUtils.zIncrementScore(HOT_VIEW_RANK_KEY, id.toString(), 1);
+        }
         return article;
     }
 
@@ -212,7 +320,7 @@ public class ArticleService {
                 log.debug("新增文章标签关联：article={},tagId={}", article.getId(), tagId);
             }
         }
-
+        clearHotArticlesCache();
     }
     @Transactional
     public void deleteArticle(Integer id, Integer userId) {
@@ -232,7 +340,9 @@ public class ArticleService {
             throw new BusinessException("删除文章失败");
         }
         log.info("用户{}删除文章成功，文章ID：{}", userId, id);
-
+        clearHotArticlesCache();
+        redisUtils.zRemove(HOT_VIEW_RANK_KEY, id.toString());
+        redisUtils.zRemove(HOT_LIKE_RANK_KEY, id.toString());
     }
     public void checkArticle(Integer id) {
         Integer count = articleMapper.countById(id);
@@ -245,6 +355,7 @@ public class ArticleService {
      * 文章上架发布
      * @param dto
      */
+    @Transactional
     public void updateStatus(ChangeArticleStatusDTO dto, Integer userId) {
         ArticleVO articleVO = articleMapper.getArticleById(dto.getId());
         if(articleVO == null) {
@@ -261,6 +372,16 @@ public class ArticleService {
                 throw new BusinessException(400, "文章下架失败");
             }
         }
+        if (dto.getStatus() == 1) {
+            // 上架：添加到 ZSet
+            redisUtils.zAdd(HOT_VIEW_RANK_KEY, articleVO.getId(), articleVO.getViewCount());
+            redisUtils.zAdd(HOT_LIKE_RANK_KEY, articleVO.getId(), articleVO.getLikeCount());
+        } else {
+            // 下架：从 ZSet 移除
+            redisUtils.zRemove(HOT_VIEW_RANK_KEY, articleVO.getId());
+            redisUtils.zRemove(HOT_LIKE_RANK_KEY, articleVO.getId());
+        }
+        clearHotArticlesCache();
     }
 
     /**
@@ -273,5 +394,8 @@ public class ArticleService {
             throw new BusinessException(404, "文章不存在");
         }
         return articleMapper.getLikeCount(articleId);
+    }
+    public void incrementViewCount(Integer articleId) {
+
     }
 }

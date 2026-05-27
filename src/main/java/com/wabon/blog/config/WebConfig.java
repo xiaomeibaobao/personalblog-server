@@ -29,6 +29,8 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/api/public/**")
                 .excludePathPatterns("/api/tag/list")
                 .excludePathPatterns("/api/tag/hot")
+                .excludePathPatterns("/api/hot/view")
+                .excludePathPatterns("/api/hot/like")
                 .excludePathPatterns("/swagger-ui/**")
                 .excludePathPatterns("/v3/**")
                 .excludePathPatterns("/swagger-ui.html");

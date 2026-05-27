@@ -7,6 +7,7 @@ import com.wabon.blog.vo.ArticleVO;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author 220419
@@ -83,4 +84,12 @@ public interface ArticleMapper {
     int countByUserIdAndStatus(@Param("userId") Integer userId, @Param("status") Integer status);
     @Select("SELECT like_count FROM article WHERE id=#{articleId}")
     int getLikeCount(@Param("articleId") Integer articleId);
+    // 获取热门文章（按阅读量排序）
+    List<ArticleVO> getHotArticles(@Param("limit") int limit);
+    // 获取热门文章（按点赞数排序）
+    List<ArticleVO> getHotArticlesByLikes(@Param("limit") int limit);
+    List<ArticleVO> getByIds(@Param("ids") Set<Object> ids);
+    // 获取所有已发布的文章（用于Redis初始化）
+    @Select("SELECT id, view_count, like_count FROM article WHERE status = 1")
+    List<Article> findAllPublishedArticles();
 }
