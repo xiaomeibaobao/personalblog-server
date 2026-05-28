@@ -74,9 +74,8 @@ public class ArticleService {
 //        return articles;
 //    }
     public List<ArticleVO> getHotArticlesByView(int limit) {
-        Set<Object> articleIds = redisUtils.zReverseRange(HOT_ARTICLES_BY_VIEW_KEY, 0, limit - 1);
+        Set<Object> articleIds = redisUtils.zReverseRange(HOT_VIEW_RANK_KEY, 0, limit - 1);
         if(articleIds == null || articleIds.isEmpty()) {
-            log.info("从数据库查询热门文章");
             return articleMapper.getHotArticles(limit);
         }
         log.info("从Redis ZSet 获取热门文章，文章ID：{}", articleIds);
@@ -104,19 +103,29 @@ public class ArticleService {
      * @param limit
      * @return
      */
+//    public List<ArticleVO> getHotArticlesByLike(int limit) {
+//        String cacheKey = HOT_ARTICLES_BY_LIKE_KEY + ":" + limit;
+//        List<ArticleVO> cached = (List<ArticleVO>) redisUtils.get(cacheKey);
+//        if(cached != null && !cached.isEmpty()) {
+//            log.info("从Redis获取热门文章（点赞数），数量：{}", cached.size());
+//            return cached;
+//        }
+//        log.info("从数据库查询热门文章（点赞数），limit：{}", limit);
+//        List<ArticleVO> articles = articleMapper.getHotArticlesByLikes(limit);
+//        if(articles != null && !articles.isEmpty()) {
+//            redisUtils.set(cacheKey, articles, HOT_ARTICLES_TTL, TimeUnit.SECONDS);
+//        }
+//        return articles;
+//    }
     public List<ArticleVO> getHotArticlesByLike(int limit) {
-        String cacheKey = HOT_ARTICLES_BY_LIKE_KEY + ":" + limit;
-        List<ArticleVO> cached = (List<ArticleVO>) redisUtils.get(cacheKey);
-        if(cached != null && !cached.isEmpty()) {
-            log.info("从Redis获取热门文章（点赞数），数量：{}", cached.size());
-            return cached;
+        Set<Object> articleIds = redisUtils.zReverseRange(HOT_LIKE_RANK_KEY, 0, limit - 1);
+        if(articleIds == null || articleIds.isEmpty()) {
+            List<ArticleVO> articles = articleMapper.getHotArticlesByLikes(limit);
+            return articles;
         }
-        log.info("从数据库查询热门文章（点赞数），limit：{}", limit);
-        List<ArticleVO> articles = articleMapper.getHotArticlesByLikes(limit);
-        if(articles != null && !articles.isEmpty()) {
-            redisUtils.set(cacheKey, articles, HOT_ARTICLES_TTL, TimeUnit.SECONDS);
-        }
-        return articles;
+        log.info("从Redis ZSet获取热门文章，文章ID: {}", articleIds);
+        List<ArticleVO> articles = articleMapper.getByIds(articleIds);
+        return sortByOrder(articles, articleIds);
     }
 
     /**

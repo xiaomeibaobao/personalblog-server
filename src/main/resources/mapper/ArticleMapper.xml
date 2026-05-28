@@ -38,7 +38,7 @@
         <if test="dto.tagId != null">
           AND EXISTS (
               SELECT 1 FROM article_tag at
-               WHERE at.article_id = a.id AND at.id = #{dto.tagId}
+               WHERE at.article_id = a.id AND at.tag_id = #{dto.tagId}
             )
         </if>
         ORDER BY a.create_time DESC

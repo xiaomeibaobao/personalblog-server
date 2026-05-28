@@ -63,6 +63,7 @@ public class ArticleLikeService {
         }
         articleLikeMapper.delete(articleId, userId);
         articleMapper.decrementLikeCount(articleId);
+        redisUtils.zIncrementScore(HOT_LIKE_RANK_KEY, articleId.toString(), -1);
         articleService.clearHotArticlesCache();
         return true;
     }
