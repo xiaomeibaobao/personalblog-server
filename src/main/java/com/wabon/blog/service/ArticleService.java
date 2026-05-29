@@ -457,7 +457,8 @@ public class ArticleService {
     }
     public List<ArticleVO> getHourlyRank() {
         List<ArticleVO> cached = (List<ArticleVO>) redisUtils.get(HOURLY_VIEW_RANK_KEY);
-        if(cached != null || !cached.isEmpty()) {
+        log.info("小时榜数据：{}", cached);
+        if(cached != null) {
             return cached;
         }
         // 缓存未命中时，手动计算一次

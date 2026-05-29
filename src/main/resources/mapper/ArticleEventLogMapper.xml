@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.wabon.blog.mapper.ArticleEventLogMapper">
-    <select id="getEventStatusByHour" resultMap="com.wabon.blog.vo.ArticleEventLogVo">
+    <select id="getEventStatusByHour" resultMap="com.wabon.blog.vo.ArticleEventLogVO">
         SELECT article_id, COUNT(*) as count
         FROM article_event_log
         WHERE event_type = #{eventType} AND create_time > DATE_SUB(NOW(), INTERVAL 1 HOUR)
