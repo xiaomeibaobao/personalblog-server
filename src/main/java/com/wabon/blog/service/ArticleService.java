@@ -1,18 +1,14 @@
 package com.wabon.blog.service;
 
 import com.wabon.blog.common.PageResult;
+import com.wabon.blog.dto.*;
 import com.wabon.blog.entity.Article;
+import com.wabon.blog.entity.ArticleEventLog;
 import com.wabon.blog.entity.Tag;
-import com.wabon.blog.dto.ArticleListPagDTO;
-import com.wabon.blog.dto.ArticlePublishDTO;
-import com.wabon.blog.dto.ArticleSearchDTO;
-import com.wabon.blog.dto.ChangeArticleStatusDTO;
 import com.wabon.blog.exception.BusinessException;
-import com.wabon.blog.mapper.ArticleMapper;
-import com.wabon.blog.mapper.ArticleTagMapper;
-import com.wabon.blog.mapper.CategoryMapper;
-import com.wabon.blog.mapper.TagMapper;
+import com.wabon.blog.mapper.*;
 import com.wabon.blog.utils.RedisUtils;
+import com.wabon.blog.vo.ArticleEventLogVO;
 import com.wabon.blog.vo.ArticleVO;
 import io.netty.util.Timeout;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +38,8 @@ public class ArticleService {
     private ArticleTagMapper articleTagMapper;
     @Autowired
     private RedisUtils redisUtils;
+    @Autowired
+    private ArticleEventLogMapper articleEventLogMapper;
 
     private static final String HOT_ARTICLES_BY_VIEW_KEY = "hot_articles_by_view";
     private static final String HOT_ARTICLES_BY_LIKE_KEY = "hot_articles_by_like";
@@ -50,6 +48,20 @@ public class ArticleService {
     private static final String HOT_VIEW_RANK_KEY = "rank:view";
     private static final String HOT_LIKE_RANK_KEY = "rank:like";
 
+    private static final String ARTICLE_VIEW_RANK_KEY = "rank:article:view";
+
+    private static final String HOURLY_VIEW_RANK_KEY = "rank:hourly:view";
+
+    /**
+     * 记录阅读事件（每次查看文章时调用）
+     * @param dto
+     */
+    public void recordViewEvent(ArticleEventLogDTO dto) {
+        int idx = articleEventLogMapper.insert(dto);
+        if(idx <= 0) {
+            throw new BusinessException("事件记录失败");
+        }
+    }
     /**
      * 获取文章文章（按阅读量排序，带缓存）
      * @param limit
@@ -230,7 +242,7 @@ public class ArticleService {
      * @param id
      * @return
      */
-    public ArticleVO getArticleDetail(Integer id) {
+    public ArticleVO getArticleDetail(Integer id, Integer userId) {
         // 增加文章阅读量
         articleMapper.incrementViewCount(id);
         ArticleVO article = articleMapper.getArticleById(id);
@@ -247,6 +259,13 @@ public class ArticleService {
         } else {
             redisUtils.zIncrementScore(HOT_VIEW_RANK_KEY, id.toString(), 1);
         }
+        // 将文章的阅读分值+1
+        redisUtils.zAdd(ARTICLE_VIEW_RANK_KEY, id.toString(), 1);
+        ArticleEventLogDTO articleEventLogDTO = new ArticleEventLogDTO();
+        articleEventLogDTO.setArticleId(id);
+        articleEventLogDTO.setUserId(userId);
+        articleEventLogDTO.setEventType(1);
+        recordViewEvent(articleEventLogDTO);
         return article;
     }
 
@@ -404,7 +423,45 @@ public class ArticleService {
         }
         return articleMapper.getLikeCount(articleId);
     }
-    public void incrementViewCount(Integer articleId) {
 
+    /**
+     * 获取热门文章排行榜
+     * @param limit
+     * @return
+     */
+    public List<ArticleVO> getHotArticleRank(int limit) {
+        Set<Object> topArticleIds = redisUtils.zReverseRange(ARTICLE_VIEW_RANK_KEY, 0, limit - 1);
+        if(topArticleIds == null || topArticleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<ArticleVO> articles = articleMapper.getByIds(topArticleIds);
+        return sortByOrder(articles, topArticleIds);
+    }
+
+    /**
+     * 定时任务调用，计算并缓存小时榜
+     */
+    public void calcalateAndCacheHourlyRank() {
+        List<ArticleEventLogVO> stats = articleEventLogMapper.getEventStatusByHour(1, 10);
+        if(stats == null || stats.isEmpty()) {
+            return;
+        }
+        Set<Object> articleIds = new HashSet<>();
+        for(ArticleEventLogVO stat: stats) {
+            articleIds.add(stat.getArticleId());
+        }
+        List<ArticleVO> articles = articleMapper.getByIds(articleIds);
+        List<ArticleVO> sortArticles = sortByOrder(articles, articleIds);
+        redisUtils.set(HOURLY_VIEW_RANK_KEY, sortArticles, 15, TimeUnit.MINUTES);
+        log.info("小时榜计算完成，共 {} 篇文章", sortArticles.size());
+    }
+    public List<ArticleVO> getHourlyRank() {
+        List<ArticleVO> cached = (List<ArticleVO>) redisUtils.get(HOURLY_VIEW_RANK_KEY);
+        if(cached != null || !cached.isEmpty()) {
+            return cached;
+        }
+        // 缓存未命中时，手动计算一次
+        calcalateAndCacheHourlyRank();
+        return (List<ArticleVO>) redisUtils.get(HOURLY_VIEW_RANK_KEY);
     }
 }

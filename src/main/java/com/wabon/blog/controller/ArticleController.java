@@ -51,8 +51,9 @@ public class ArticleController {
     @GetMapping("/api/public/article/{id}")
     public Result<ArticleVO> detail(
             @Parameter(description = "文章id", required = true)
-            @PathVariable Integer id) {
-        ArticleVO info = articleService.getArticleDetail(id);
+            @PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer)request.getAttribute("userId");
+        ArticleVO info = articleService.getArticleDetail(id, userId);
         return Result.success(info);
     }
 
@@ -121,6 +122,24 @@ public class ArticleController {
             @RequestParam(defaultValue = "10") int limit
     ) {
         List<ArticleVO> articles = articleService.getHotArticlesByLike(limit);
+        return Result.success(articles);
+    }
+    @Operation(summary = "获取热门文章排行榜")
+    @GetMapping("/api/hot/rank")
+    public Result<List<ArticleVO>> getHotArticlesRank(
+            @Parameter(description = "获取数量，默认10")
+            @RequestParam(defaultValue = "10") int limit) {
+        return Result.success(articleService.getHotArticleRank(limit));
+    }
+    @GetMapping("/api/hot/hour/rank")
+    @Operation(summary = "获取小时榜（近一小时热门文章）")
+    public Result<List<ArticleVO>> getHourlyRank(
+            @Parameter(description = "获取数量，默认10")
+            @RequestParam(defaultValue = "10") int limit) {
+        List<ArticleVO> articles = articleService.getHourlyRank();
+        if (articles != null && articles.size() > limit) {
+            articles = articles.subList(0, limit);
+        }
         return Result.success(articles);
     }
 }

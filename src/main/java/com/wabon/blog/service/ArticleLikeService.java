@@ -1,5 +1,6 @@
 package com.wabon.blog.service;
 
+import com.wabon.blog.dto.ArticleEventLogDTO;
 import com.wabon.blog.exception.BusinessException;
 import com.wabon.blog.mapper.ArticleLikeMapper;
 import com.wabon.blog.mapper.ArticleMapper;
@@ -44,6 +45,11 @@ public class ArticleLikeService {
         articleMapper.incrementLikeCount(articleId);
         redisUtils.zIncrementScore(HOT_LIKE_RANK_KEY, articleId.toString(), 1);
         articleService.clearHotArticlesCache();
+        ArticleEventLogDTO articleEventLogDTO = new ArticleEventLogDTO();
+        articleEventLogDTO.setArticleId(articleId);
+        articleEventLogDTO.setUserId(userId);
+        articleEventLogDTO.setEventType(2);
+        articleService.recordViewEvent(articleEventLogDTO);
         return true;
     }
 
@@ -65,6 +71,11 @@ public class ArticleLikeService {
         articleMapper.decrementLikeCount(articleId);
         redisUtils.zIncrementScore(HOT_LIKE_RANK_KEY, articleId.toString(), -1);
         articleService.clearHotArticlesCache();
+        ArticleEventLogDTO articleEventLogDTO = new ArticleEventLogDTO();
+        articleEventLogDTO.setArticleId(articleId);
+        articleEventLogDTO.setUserId(userId);
+        articleEventLogDTO.setEventType(1);
+        articleService.recordViewEvent(articleEventLogDTO);
         return true;
     }
 
