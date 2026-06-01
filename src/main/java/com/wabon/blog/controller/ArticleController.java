@@ -51,8 +51,10 @@ public class ArticleController {
     @GetMapping("/api/public/article/{id}")
     public Result<ArticleVO> detail(
             @Parameter(description = "文章id", required = true)
-            @PathVariable Integer id, HttpServletRequest request) {
-        Integer userId = (Integer)request.getAttribute("userId");
+            @PathVariable Integer id,
+            @Parameter(description = "用户id")
+            @RequestParam(required = false) Integer userId) {
+        log.info("用户id：{}", userId);
         ArticleVO info = articleService.getArticleDetail(id, userId);
         return Result.success(info);
     }
